@@ -3,7 +3,7 @@
 
 # DOKUMENT SPECIFIKACE POŽADAVKŮ
 
-Út 12.5.15
+Út 5.5.15
 
 Tým: Trained Monkeys
 
@@ -14,94 +14,154 @@ Adam Barák		light.fire@seznam.cz
 Marek Ľuptáčik		maraluptacik@gmail.com 
  
 
-[Toto je titulní stránka určená pro reálné projekty. Nápovědu v modré barvě prosím nahraďte skutečným textem.]
 
 # Datové úložiště osobní elektronické zdravotní dokumentace 
 # DOKUMENT SPECIFIKACE POŽADAVKŮ
-## pro <podsystém nebo vlastnost>
+## pro persistentní datové úložiště osobního EHR systému
 
-### Verze 1.0
+### Verze 1.1
 
 ## Historie dokumentu
 
 Datum	Verze	Popis	Autor
 26.2.2015	1.0	Základní informace	Graubner Martin
+2. 3. 2015	1.1	Sepsání dodaných informací	Wolfová Markéta
 
 # 1.	Úvod
 ## 1.1	Předmět specifikace
-Popište softwarový produkt, jehož požadavky se tato specifikace zabývá. Uveďte číslo verze. Pokud se specifikace týká jen části systému, tuto část zřetelně vymezte.
-## 1.2	Typografické konvence, 
-Popište textové styly, způsob vyznačování nebo důležitější notace. Uveďte například, jestli se priorita obecných požadavků vztahuje i na všechny odvozené podrobné požadavky, nebo jestli má mít každý funkční požadavek svou vlastní prioritu.
-## 1.3	Cílové publikum, návod ke čtení
-Uveďte seznam čtenářů, pro které je specifikace určena. Popište rozdělení zbytku specifikace.
-## 1.4	Rozsah projektu
-Stručně popište specifikovaný software a jeho účel. Popište vztah systému k firemním cílům, podnikatelským strategiím. Jestliže máte vizi a rozsah projektu popsané jiným dokumentem, pouze se na něj odkažte. Pokud se jedná o specifikaci další verze inkrementálně vyvíjeného systému, popište také konkrétní rozsah této verze (podmnožiny dlouhodobé strategické vize dokumentu).
-## 1.5	Odkazy
-Zde uveďte úplný seznam dokumentů citovaných nebo odkazovaných v tomto DSP. Anotace všech dokumentů by měla být ve standardním formátu. Jedna možnost: Autoři (pokud jsou v dokumentu uvedeni), název, datum vydání a vydavatel. Pokud to není zřejmé, je třeba také uvést, odkud lze dokument získat (nejlépe URL). Pokud je odkazů velké množství, lze je uvést v příloze.
+Cílem projektu je vytvořit funkční systém osobní elektronické zdravotní dokumentace, tedy jednotného úložiště, kam si uživatel-pacient ukládá svá naměřená data. Těmito daty mohou být výsledky vyšetření, např. váha, tlak, EKG, ale i hodnoty naměřené aplikacemi jako jsou „sporttrackery“, krokoměry, spánkové monitory. Systém je zaměřen ryze na pacienty, nikoliv lékaře.
+Tento flexibilní systém ukládání dat bude schopen v omezené míře rozeznat relevantní data a uchovat je, zároveň se vypořádat s jejich heterogenitou a automaticky se přizpůsobit jejich struktuře. Je nutné, aby veškerá data byla anotována a byl tak jasně zachován jejich význam a příslušnost ke konkrétnímu archetypu (více o archetypech dále). Pro tyto účely byla zvolena nerelační databáze ElasticSearch.
+Systém bude založen na standardu openEHR. Jedná se o otevřený standard elektronické zdravotní dokumentace a je tvořen právě archetypy, které zajišťují jednoznačný popis jednotlivých medicínských domén.
+Vize do budoucna tedy je, že si uživatel-pacient propojí jím využívanou aplikaci s databází (nebo data zadá ručně pomocí vytvořeného GUI), kde se z poskytnutých ověřených archetypů automaticky připraví indexy pro ukládaná data a jejich mapping. Data jsou poté uložena a připravena k případné analýze či sdílení.
+
+## 1.2	Cílové publikum
+o	tým Trained Monkeys
+o	zadavatel projektu Václav Papež
+o	cvičící Jan Štěbeták
+o	tým Neuroinformatics Research Group
+
+## 1.3	Rozsah projektu
+Cílem naší práce bude vytvořit prototyp systému osobní elektronické zdravotní dokumentace. Jedna část práce bude načíst archetypy, rozparsovat je a přepsat relevantní části do formátu JSON zpráv. Minimální rozsah této části je zpracování archetypů typu item cluster, item tree, entry evaluation a entry observation. Zpracování zbylých typů není prioritou, ale jsou samozřejmě vítány, pokud na ně zbyde čas.
+Druhá část obsahuje komunikační program pro zajištění komunikace jak s uživatelem (pomocí konzole), tak s databází (pomocí dotazů). Program umožní přidání nového archetypu a po jeho zpracování, které zajišťuje první část práce, načte danou JSON zprávu a připraví databázi na ukládání nových dat – vytvoří pro ně v databázi indexy a jejich mapping. Tento program zároveň bude plnit kontrolní činnost, tedy zajistí, že se nevytvoří duplicitní indexy podle stejného, či jen částečně pozměněného archetypu.
+Třetí část projektu připadne testování a vytvoření testovací sady vstupních dat a dotazů pro ověření funkčnosti.
+Tento prototyp bude po dokončení dále rozvíjen skupinou Neuroinformatics Research Group. Cílem je funkční jednoduché prostředí zaměřené na uživatele, pomoc s analýzou dat a dalším výzkumem ve zdravotnické oblasti.
+
+Rozdělení priorit pro popis funkce systému ve třetí části dokumentu:
+1)	Základní věci pro funkčnost, musí být na 100%
+2)	Prioritní rozšíření systému, pokud na ně zbyde čas
+3)	Další možné rozšíření, pokud bude hotové vše ostatní
+
+## 1.4	Odkazy
+MOUČEK, R., PAPEŽ, V., Archetypes Development in Electrophysiology Domain, dostupné na WWW: http://www.scitepress.org/DigitalLibrary/Link.aspx?doi=10.5220/0005282806110616.
+
+JEŽEK, P., MOUČEK, R. System for EEG/ERP Data and Metadata Storage and Management. Neural Network World, 2012, roč. 22, č. 3, s. 277-290. ISSN: 1210-0552
+
  
 # 2.	Obecný popis
 ## 2.1	Kontext systému
-Popište původ systému a jeho kontext.  Například jestli jde o dalšího člena rodiny produktů, náhradu existující aplikace, či úplně nový produkt. Pokud specifikace popisuje komponentu většího systému, jak tato komponenta do celkového systému zapadá. Nakreslete jednoduchý diagram znárodňující hlavní komponenty systému, vztahy mezi podsystémy a externí rozhraní.
-## 2.2	Funkce produktu
-Popište hlavní funkce softwarového produktu (stačí obecný přehled např. „příprava a tisk faktur“). Uveďte funkce tak, aby jejich soupis byl přehledný pro každého čtenáře dokumentu. Připojte obrázek hlavních skupin požadavků a vztahů mezi nimi (diagram datových toků, diagram případů užití, diagram tříd).
-## 2.3	Třídy uživatelů
-Popište třídy uživatelů, které budou produkt používat, a jejich hlavní vlastnosti.
-## 2.4	Provozní prostředí
-Popište prostředí, ve kterém systém poběží – včetně hardwaru, typu a verze operačního systému, zeměpisného umístění uživatelů, serverů a databází. Uveďte seznam všech softwarových komponent a systémů, se kterými musí systém spolupracovat.
-## 2.5	Omezení návrhu a implementace
-Popište libovolné faktory, které omezují možnosti vývojářů, a důvody těchto omezení (konkrétní technologie, programovací jazyky, typy webových prohlížečů, formáty pro výměnu dat apod.)
-## 2.6	Uživatelská dokumentace 
-Uveďte seznam všech součástí uživatelské dokumentace, která se bude se systémem dodávat (uživatelské manuály, online nápověda, průvodci, atd.)
-## 2.7	Předpoklady a závislosti
-Uveďte všechny známé předpoklady, které mohou ovlivnit požadavky v tomto dokumentu (např. plánované komponenty získané od jiných dodavatelů). Pokud jsou tyto předpoklady nepravdivé (nesdílené, či mění se), dojde k problémům, některé předpoklady mohou být pro projekt rizikové. Popište také všechny závislosti projektu na vnějších okolnostech, na které nemáte přímý vliv.
-# 3.	Funkce systému
-Tato šablona je uspořádána podle funkcí sytému, funkční požadavky však můžete třídit i jiným způsobem. Popis funkčních požadavků bude tvořit většinu DSP. Požadavky specifikujte tak podrobně, aby jejich popis postačoval jak pro návrh systému, tak pro otestování systému na shodu s požadavkem.
+Jedná se o nově vznikající systém navazující na myšlenku EEG/ERP portálu, který již byl úspěšně realizován. Jedná se o portál určený primárně k sepisování oborových zkušeností a uchovávání dat z experimentů a měření. Využívá relační databázi, která není natolik přístupná změnám jako nerelační verze a je tedy určena jen pro konkrétní, předem určený typ dat.
+Postupem času ovšem vzrostla potřeba uchovávat další typy dat, vytvářet pro ně nové indexy a omezení a tyto data analyzovat, proto námi vyvíjený systém bude využívat databázi nerelační, konkrétně ElasticSearch.
 
-## 3.1	Funkce systému 1
-Popište funkci systému několika slovy (např. 3.1 Kontrola překlepů).
+## 2.2	Funkce produktu
+o	Načtení archetypu, rozbor textu a přepis na JSON zprávy
+o	Kontrola duplicity, změn apod. programem pro komunikaci s databází
+o	Pokud indexy pro daný archetyp v databázi ještě neexistují, vytvoření indexů a jejich mappingu
+
+## 2.3	Třídy uživatelů
+Prototyp, který je cílem této práce, je určen pro skupinu vývojářů, tedy lidí, kteří mají potřebné technické a oborové znalosti na to, aby na produktu v rámci dalšího vývoje pracovali.
+Cílový produkt předpokládá tři hlavní skupiny uživatelů:
+o	Zdraví dospělí: lidé, kteří se zajímají o své zdraví a životosprávu, budou produkt využívat ke každodenní či občasné analýze jejich zdravotní kondice. Motivací jim bude zlepšení kvality života a dlouhodobá prevence nemocí.
+o	Senioři: starší lidé, kteří již mají nějaké zdravotní problémy a potřebují jednoduchý systém, který jim pomůže každodenně sledovat a analyzovat jejich zdravotní stav a sdílet tyto výsledky s jejich lékařem. Motivací jim bude možnost okamžité kontroly zdravotního stavu, konzultace s lékařem a tím předpokládané zlepšení kvality života.
+o	Sportovci: aktivní lidé, kteří mají zájem o měření a analýzu svých výkonů při sportu, zajímají se o svou životosprávu a správný jídelníček. Motivací jim bude zlepšení výkonů a udržování kondice.
+
+## 2.4	Provozní prostředí
+	Systém poběží na stolním počítači (jakém) a bude optimalizován pro operační systémy Windows (verze) a Linux. Databáze pro účely našeho prototypu poběží na virtuálním stroji.
+	Nutná je spolupráce s databází ElasticSearch.
+
+## 2.5	Omezení návrhu a implementace
+o	Programovací jazyk: Java
+o	Formáty dat: archetypy jsou ve formátu ADL a zprávy pro ElasticSearch v JSON formátu
+o	Archetypy: budeme pracovat s již existujícími archetypy, nebudeme vytvářet nové
+o	Ukládání dat: nerelační databáze ElasticSearch a její API
+
+## 2.6	Uživatelská dokumentace 
+Uživatelská dokumentace bude zapisována jako WIKI stránka v systému pro správu projektu GitHub a před odevzdáním finální verze projektu transportována do PDF formátu. Bude obsahovat návod k obsluze a příklady na vzorových datech.
+
+
+# 3.	Funkce systému
+## 3.1	Převedení archetypu na JSON zprávy
 ### 3.1.1	Popis a priorita
-	Napište krátký popis funkce a zařaďte ji do skupiny s vysokou, střední, nebo nízkou prioritou.
+		Výstupem bude program, který dokáže vstupní archetyp zadaného typu (item cluster, item tree, entry evaluation a entry observation) převést z formátu ADL na formát JSON. Tato funkce má prioritu číslo 1, tedy nejvyšší.
 ### 3.1.2	Události a odpovědi
-	Uveďte seznam událostí (např. uživatelských akcí nebo signálů z vnějších zařízení) a odpovídajícího chování systému.
+		Program přečte zadaný vstupní dokument, text zpracuje a vytvoří soubor formátu JSON se stejným názvem. Komunikace s uživatelem není nutná, jelikož ji bude v budoucnu zajišťovat komunikační program vyvíjený v druhé části práce.
 ### 3.1.3	Funkční požadavky
-	Popište podrobně všechny funkční požadavky spojené příslušnou  funkcí. Nezapomeňte popsat reakce systému na očekávané chybové stavy nebo chybové akce a vstupy. Každý funkční požadavek označte jedinečným identifikátorem.
-POŽADAVEK-1:	
-POŽADAVEK-2:	
-## 3.2	Funkce systému 2 (atd.)
+	POŽADAVEK-1: reakce na jméno vstupního souboru, při správném vstupu podat komunikačnímu programu hlášení o správném průběhu, v případě chyby podat hlášení o chybě a program ukončit.
+
+## 3.2	Načtení  JSON zpráv
+### 3.2.1	Popis a priorita
+			Komunikační program načte výsledný JSON dokument. Tato funkce má prioritu číslo 1, tedy nejvyšší.
+### 3.2.2	Události a odpovědi
+			Program po správném proběhnutí konverzního programu z první části načte výsledný dokument (stejného jména s příponou .json). 
+### 3.2.3	Funkční požadavky
+	POŽADAVEK-2: reakce na správný průběh konverzního programu načtením výstupního souboru.
+
+## 3.3	Kontrola JSON zpráv
+### 3.3.1	Popis a priorita
+		Program zkontroluje, zda načtený JSON dokument neobsahuje již zpracovaný archetyp. V případě, že ano, ještě se přesvědčí, že neobsahuje změny. Tato funkce má prioritu číslo 2, tedy střední.
+### 3.3.2	Události a odpovědi
+		Kontrola bude zajištěna dotazem na databázi, zda indexy pro archetyp s daným ID již nejsou vytvořené. Pokud ne, přichází na řadu další funkce programu, 3.4 Komunikace s ElasticSearch. Pokud ano, program zjistí, zda nebyl archetyp změněn. Pokud ne, přesune se na funkci 3.5 Komunikace s uživatelem a vypíše hlášení. Pokud ano, proběhne aktualizace databáze opět dle funkce 3.4 Komunikace s ElasticSearch.
+### 3.3.3	Funkční požadavky
+	POŽADAVEK-3: program se dotáže databáze, zda dané ID již existuje.
+	POŽADAVEK-4: pokud ID neexistuje, program pokračuje na 3.4 Komunikace s ElasticSearch (vytvoření indexů).
+	POŽADAVEK-6: pokud ID existuje, program zjišťuje, zda byl archetyp změněn.
+	POŽADAVEK-7: pokud archetyp nebyl změněn, program pokračuje na 3.5 Komunikace s uživatelem (výpis hlášky).
+	POŽADAVEK-8: pokud archetyp byl změněn, program pokračuje na 3.4 Komunikace s ElasticSearch (aktualizace indexů v databázi).
+
+## 3.4	Komunikace s ElasticSearch
+### 3.4.1	Popis a priorita
+		Program zajišťuje veškerou komunikaci (tvoření indexů, mapping, dotazování) s databází. Tato funkce má prioritu číslo 1, tedy nejvyšší.
+### 3.4.2	Události a odpovědi
+		Pokud program kontrolou zjistí, že zadaný archetyp ještě neexistuje v databázi, pomocí JSON zpráv vytvoří indexy pro ukládání dat. Pokud daný archetyp již v databází existuje, program zajistí aktualizaci databáze.
+### 3.4.3	Funkční požadavky
+	POŽADAVEK-9: při neexistenci daného archetypu v databázi vytvoření indexů a mappingu
+POŽADAVEK-10: při existenci archetypu, který byl poté pozměněn aktualizace databáze
+
+## 3.5	Komunikace s uživatelem
+### 3.5.1	Popis a priorita
+		Program bude pomocí konzole komunikovat s uživatelem, tedy přijímat vstupy a vypisovat důležité zprávy o běhu operace. Tato funkce má prioritu číslo 1, tedy nejvyšší.
+### 3.5.2	Události a odpovědi
+		Program umožní uživateli zadat jméno vstupního archetypu. V případě chybného běhu konverzního programu vypíše chybovou hlášku a umožní uživateli vstup opravit. Pokud databáze již obsahuje archetyp zadaný uživatelem, který od té doby nebyl změněn, vypíše tuto skutečnost na konzoli a umožní uživateli zadat jiný název archetypu.
+### 3.5.3	Funkční požadavky
+	POŽADAVEK-11: program v případě chybného běhu konverzního programu vypíše chybovou hlášku a umožní uživateli vstup opravit.
+POŽADAVEK-12: pokud databáze již obsahuje daný archetyp, který od té doby nebyl změněn, vypíše tuto skutečnost na konzoli a umožní uživateli zadat jiný název archetypu.
+
+## 3.6	Převedení dalších typů archetypů na JSON zprávy
+### 3.6.1	Popis a priorita
+		Konverzní program dokáže zpracovat další typ vstupního archetypu a převést jej z formátu ADL na formát JSON. Tato funkce má prioritu číslo 3, tedy nejnižší.
+### 3.6.2	Události a odpovědi
+		Program přečte zadaný vstupní dokument, text zpracuje a vytvoří soubor formátu JSON se stejným názvem. Komunikace s uživatelem není nutná, jelikož ji bude v budoucnu zajišťovat komunikační program vyvíjený v druhé části práce.
+### 3.6.3	Funkční požadavky
+	POŽADAVEK-13: reakce na jméno vstupního souboru, při správném vstupu podat komunikačnímu programu hlášení o správném průběhu, v případě chyby podat hlášení o chybě a program ukončit.
+
+
 # 4.	Požadavky na vnější rozhraní
 ## 4.1	Uživatelská rozhraní
-Popište logické vlastnosti každého z uživatelských rozhraní, které systém potřebuje (např. odkazy na GUI standardy; standardy týkající se fontů, obrázků, ovládacích prvků; možnosti rozlišení obrazovky, standardní tlačítka, která se mají objevit na každé obrazovce; klávesové zkratky; pravidla pro zobrazení zpráv; pravidla ohledně lokalizace softwaru; pomůcky pro postižené apod.)
-## 4.2	Hardwarová rozhraní
-Popište vlastnosti každého hardwarového rozhraní mezi softwarovými a hardwarovými komponentami systému (např. seznam podporovaných zařízení, datová a řídící rozhraní, použité komunikační protokoly apod.)
-## 4.3	Softwarová rozhraní
-Popište rozhraní mezi vyvíjeným softwarem a konkrétními verzemi dalších softwarových komponent, například databází, OS, knihoven, integrovaných komponent, ad. Popište princip komunikace, zprávy, data a řídící signály, které si systém s těmito komponentami vyměňuje. Popište sdílená data. Uveďte služby, na kterých závisí externí softwarové komponenty.
-## 4.4	Komunikační rozhraní
-Popište požadavky na všechny komunikační funkce, které bude systém používat (e-mail, webový prohlížeč, protokoly, elektronické formuláře, ad.). Popište formát pro výměnu zpráv, zabezpečení komunikačních kanálů, šifrování, přenosové rychlosti, synchronizační mechanismy.
-# 5.	Další parametrické (mimofunkční) požadavky
-## 5.1	Výkonnostní požadavky
-Uveďte konkrétní požadavky na výkon jednotlivých funkcí systému a vysvětlete důvody, které k nim vedly. Buďte co nejpřesnější (např. „na jednouživatelském PC s procesorem Intel Pentium Core 2 Duo o taktovací frekvenci 3,16 GHz a OS Windows XP s alespoň 60% volných systémových prostředků bude 95% databázových dotazů do registru vyřízeno do dvou sekund) 
-## 5.2	Bezpečnostní požadavky
-Popište požadavky, které se zabývají možnými ztrátami, škodami anebo zraněními, k nimž by používáním systému mohlo dojít. Uveďte všechna bezpečnostní opatření nebo akce, jež je třeba provést, a všechny potenciálně nebezpečné akce, kterým je třeba zabránit. Uveďte seznam bezpečnostních certifikací, předpisů a nařízení, kterým musí systém odpovídat. (příklad bezpečnostního požadavku:“ pokud teplota přesáhne 80 C, systém spustí záložní chlazení“).
-Popište všechny požadavky na bezpečnost, integritu, a důvěrnost přístupu k systému datům, která systém zpracovává nebo vytváří (např.: „každý uživatel si hned po přihlášení musí změnit heslo“). 
-## 5.3	Kvalitativní parametry
-Popište jakékoli kvalitativní požadavky, na kterých zákazníkům záleží. Požadavky musí být konkrétní, měřitelné a ověřitelné. Všechny parametry rozdělte podle priority.
-•	požadavky na snadnost používání -  např. doba potřebná pro zaškolení obyčejného uživatele, doba trvání konkrétní úlohy apod.
-•	požadavky na spolehlivost - průměrná doba mezi haváriemi apod.)
-•	požadavky na robustnost (doba opravy po havárii apod.
-•	požadavky na udržovatelnost - snadnosti údržby systému po jeho uvedení do provozu. – např. programátorská konvence (odsazování, způsob pojmenování tříd a metod), programy pro údržbu, verzování apod.
-# 6.	Ostatní požadavky
-Popište libovolné další požadavky, na které v ostatních částech specifikace nezbylo místo, např. právní požadavky, požadavky na lokalizaci, provoz, správa a údržba systému,…
+Uživatelské rozhraní bude realizováno formou konzole, GUI není předmětem této práce a nebude tedy vyžadováno.
+
+## 4.2	Softwarová rozhraní
+Vyvíjený systém se bude skládat ze dvou částí. První část bude pracovat s openEHR a archetypy – načítat je, parsovat a přepisovat na JSON zprávy. V druhé části bude výsledný JSON dokument načten programem, který bude mít za úkol zkontrolovat, zda v databázi už daný archetyp není zaznamenán a pokud ano, zda mezitím došlo k nějakým změnám. Tento program bude také komunikovat s uživatelem (pomocí konzole) a s databází – načtenými JSON zprávami vytvořit indexy pro nová data a řešit dotazování na data.
+Tyto části na sobě budou v průběhu vývoje nezávislé a poté se propojí pomocí nadstavby, která je bude používat ve formě knihoven.
+
+
 Dodatek A: Slovníček
-Zde uveďte a vysvětlete všechny termíny, zkratky atd., které jsou zapotřebí pro správnou interpretaci DSP.
-Dodatek B: Analytické modely
-Zde dle okolností uveďte nebo odkazujte na související analytické modely (diagramy datových toků, diagramy tříd, ERA digramy ad.)
-Dodatek C: Seznam úkolů
-Tato část slouží jako průběžně aktualizovaný seznam otevřených požadavků, které se musí dokončit. V požadavcích mohou chybět informace, čeká se na rozhodnutí, na prověření funkcionality komponenty třetí strany ad. 
+EHR (Electronic Health Record): elektronická zdravotní dokumentace
+JSON (JavaScript Object Notation): datový formát pro výměnu dat
+
 
 # Prohlášení zadavatele: 
-Předkládaný dokument specifikace požadavků verze [Nahraďte číslem verze] vytvořený týmem Trained Monkeys jsem detailně přečetl a potvrzuji, že popisuje naši nejlepší současnou představu o požadavcích na software.  Souhlasím s tím, že všechny případné budoucí změny budu provádět podle předem stanoveného procesu, na kterém jsem se s týmem Trained Monkeys dohodl.
+Předkládaný dokument specifikace požadavků verze 1.1 vytvořený týmem Trained Monkeys jsem detailně přečetl a potvrzuji, že popisuje naši nejlepší současnou představu o požadavcích na software.  Souhlasím s tím, že všechny případné budoucí změny budu provádět podle předem stanoveného procesu, na kterém jsem se s týmem Trained Monkeys dohodl.
 
-V Plzni dne 5.3.2015					[Nahraďte jménem zadavatele]
+V Plzni dne 5.3.2015				Václav Papež
 								…………………………………………………
 									Podpis zadavatele
 
